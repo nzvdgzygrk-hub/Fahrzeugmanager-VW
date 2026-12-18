@@ -153,6 +153,28 @@
       color: #555;
       line-height: 1.3;
     }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .specs > div {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--vw-blue-light);
+    }
+    .specs dt, .vehicle-info summary {
+      font-weight: bold;
+      color: #003764;
+    }
+    .specs dd { margin: 3px 0 0; }
+    .vehicle-info summary { cursor: pointer; padding: 6px 0; }
+    .vehicle-info { margin-bottom: 14px; }
+    .vehicle-info p { line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -163,7 +185,10 @@
     <ul>
       <li><b>TÜV:</b> <span id="dashTuev">–</span></li>
       <li><b>Motoröl zum Nachkaufen:</b> MANNOL Longlife 504/507 · 5W-30 · Art.-Nr. 7715<br>
-        <small>API SN · ACEA C3 · Bei einem anderen Öl auf die in der Betriebsanleitung vorgeschriebene VW-Freigabe achten.</small>
+        <small>API SN · ACEA C3 · Auch bei anderen Marken auf die <a href="https://www.mannol.de/products/motor-oils-for-cars-and-transporters/synthetic-engine-oils/mannol-longlife-504-507-5w-30">Freigabe VW 507 00</a> achten.</small>
+      </li>
+      <li><b>Ölwechsel mit Filter:</b> ca. <strong>4,7 Liter</strong> · Ein 5-Liter-Kanister reicht.<br>
+        <small><a href="https://www.repareo.de/oelwechsel-vw-touran/">Richtwert für den Touran 2.0 TDI (110 kW)</a> · Schrittweise einfüllen und den Ölstand nach Betriebsanleitung prüfen. MAX nicht überschreiten.</small>
       </li>
       <li><b>Letzter Ölwechsel:</b> <span id="dashOil">–</span></li>
       <li><b>Nächster Ölwechsel:</b> <span id="dashNextOil">–</span></li>
@@ -185,16 +210,41 @@
   <div class="box">
     <h2><span class="icon">🚗</span>Fahrzeugdaten – Volkswagen Touran</h2>
 
+    <dl class="specs">
+      <div><dt>Erstzulassung</dt><dd>06.02.2018</dd></div>
+      <div><dt>Typ und Variante (D.2)</dt><dd>1T · DFGAAF</dd></div>
+      <div><dt>Motor</dt><dd>Diesel · 1.968 cm³<br>110 kW (150 PS) bei 3.500 U/min</dd></div>
+      <div><dt>Abgasnorm und CO₂</dt><dd>Euro 6 · 124 g/km</dd></div>
+      <div><dt>Fahrzeug</dt><dd>Mehrzweckfahrzeug · Schwarz<br>7 Sitzplätze · 206 km/h</dd></div>
+      <div><dt>Reifen vorn und hinten</dt><dd>205/55 R17 95V XL</dd></div>
+    </dl>
+    <details class="vehicle-info">
+      <summary>Maße, Gewichte und Anhängerbetrieb</summary>
+      <dl class="specs">
+        <div><dt>Länge</dt><dd>4.527–4.632 mm</dd></div>
+        <div><dt>Breite</dt><dd>1.829 mm</dd></div>
+        <div><dt>Höhe</dt><dd>1.613–1.674 mm</dd></div>
+        <div><dt>Leermasse</dt><dd>1.615 kg</dd></div>
+        <div><dt>Zulässige Gesamtmasse</dt><dd>2.310 kg</dd></div>
+        <div><dt>Achslast vorn / hinten</dt><dd>1.160 kg / 1.200 kg</dd></div>
+        <div><dt>Anhängelast gebremst</dt><dd>1.800 kg · bis 8 % Steigung 2.000 kg</dd></div>
+        <div><dt>Anhängelast ungebremst</dt><dd>750 kg</dd></div>
+        <div><dt>Stützlast</dt><dd>80 kg</dd></div>
+        <div><dt>Zulässige Zuggesamtmasse</dt><dd>4.135 kg · bis 8 % Steigung 4.335 kg</dd></div>
+      </dl>
+      <p>Im Anhängerbetrieb erhöht sich laut Feld 22 die zulässige Gesamtmasse des Fahrzeugs um 25 kg und die zulässige Hinterachslast um 70 kg. Die Grenzwerte für das gesamte Gespann gelten weiterhin.</p>
+    </details>
+
     <label>Marke</label>
     <input id="marke">
 
     <label>Modell</label>
     <input id="modell">
 
-    <label>Schlüsselnummer 2.1</label>
+    <label>HSN (Feld 2.1)</label>
     <input id="hsn">
 
-    <label>Schlüsselnummer 2.2</label>
+    <label>TSN (erste drei Zeichen aus Feld 2.2)</label>
     <input id="tsn">
 
     <label>Kennzeichen</label>
@@ -767,22 +817,19 @@
     }
 
     function loadVehicle() {
-      var existing = localStorage.getItem("vw_vehicle");
-      if (existing) {
-        var data = JSON.parse(existing);
-        document.getElementById("marke").value  = data.marke  || "Volkswagen";
-        document.getElementById("modell").value = data.modell || "Touran 2.0 TDI 110kW";
-        document.getElementById("hsn").value    = data.hsn    || "4527";
-        document.getElementById("tsn").value    = data.tsn    || "4632";
-        document.getElementById("plate").value  = data.plate  || "";
-        document.getElementById("tuev").value   = data.tuev   || "";
-      } else {
-        // Defaults
-        document.getElementById("marke").value  = "Volkswagen";
-        document.getElementById("modell").value = "Touran 2.0 TDI 110kW";
-        document.getElementById("hsn").value    = "4527";
-        document.getElementById("tsn").value    = "4632";
+      var data = JSON.parse(localStorage.getItem("vw_vehicle") || "{}") || {};
+      // Frühere Vorgaben enthielten die Fahrzeuglänge aus Feld 18.
+      if (String(data.hsn) === "4527" && String(data.tsn) === "4632") {
+        data.hsn = "0603";
+        data.tsn = "BWS";
+        localStorage.setItem("vw_vehicle", JSON.stringify(data));
       }
+      document.getElementById("marke").value  = data.marke  || "Volkswagen";
+      document.getElementById("modell").value = data.modell || "Touran 2.0 TDI 110kW";
+      document.getElementById("hsn").value    = data.hsn    || "0603";
+      document.getElementById("tsn").value    = data.tsn    || "BWS";
+      document.getElementById("plate").value  = data.plate  || "";
+      document.getElementById("tuev").value   = data.tuev   || "";
     }
 
     // Auto-Speichern bei Änderung Fahrzeugdaten
